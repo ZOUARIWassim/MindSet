@@ -1,5 +1,7 @@
 # MindSet
 
+[![CI](https://github.com/ZOUARIWassim/MindSet/actions/workflows/ci.yml/badge.svg)](https://github.com/ZOUARIWassim/MindSet/actions/workflows/ci.yml)
+
 MindSet helps you become who you want to be by building sustainable systems, not by chasing motivation.
 
 **Don't optimize your motivation. Optimize your system.**
@@ -7,6 +9,12 @@ MindSet helps you become who you want to be by building sustainable systems, not
 You define an identity ("I am a healthy person"), attach goals to it, design habit systems made of concrete habits, do a fast daily check-in, and get insights about which parts of your system actually work.
 
 No streaks, no points, no guilt. Every habit has a minimum version that still counts as a real success, and a missed day is treated as information about the system, not a personal failure.
+
+| Today (daily check-in) | Insights | Habit detail |
+|---|---|---|
+| ![Today](docs/screenshots/today.png) | ![Insights](docs/screenshots/insights.png) | ![Habit detail](docs/screenshots/habit.png) |
+
+_Screenshots of the seeded demo account (90 days of data)._
 
 ## Features
 
@@ -51,9 +59,11 @@ Note: this project runs on Next.js 16 and Prisma 7, both of which changed signif
 ## Testing
 
 ```bash
-npm run test        # Vitest — domain unit tests
-npm run test:e2e    # Playwright — full flows (signup/onboarding, check-in, identity/habit browsing, insights)
+npm run test        # Vitest — 46 domain unit tests (5 files)
+npm run test:e2e    # Playwright — 7 full flows (signup/onboarding, check-in, identity/habit browsing, insights)
 ```
+
+CI (GitHub Actions) runs lint, type check, unit tests, the production build, then the e2e suite against a Postgres service on every push.
 
 The e2e suite runs serially (not in parallel) because several specs share the seeded demo account and mutate its data.
 
@@ -62,6 +72,10 @@ The e2e suite runs serially (not in parallel) because several specs share the se
 Target: Vercel + a hosted Postgres (Vercel Postgres, Neon, Supabase, etc.).
 
 1. Push to a Git remote and import the repo in Vercel.
-2. Set environment variables in the Vercel project: `DATABASE_URL`, `AUTH_SECRET`, and optionally `CRON_SECRET` (verifies that `/api/cron/insights` requests actually come from Vercel Cron).
+2. Set environment variables in the Vercel project: `DATABASE_URL`, `AUTH_SECRET`, and optionally `CRON_SECRET` (verifies that `/api/cron/insights` requests actually come from Vercel Cron). Outside Vercel (`npm run build && npm start`, Docker, any other host) also set `AUTH_TRUST_HOST=true`, or Auth.js rejects every sign-in.
 3. Run `npx prisma migrate deploy` against the production database (from CI or locally with the production `DATABASE_URL`).
 4. `vercel.json` already defines the nightly insights cron job.
+
+## Licence
+
+MIT, see `LICENSE`.
